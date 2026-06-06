@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>考研择校宝 🐉</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 40px 0 20px;
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        header p {
+            color: #888;
+            font-size: 1.1em;
+        }
+        
+        .main-layout {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 30px;
+            position: relative;
+        }
+        
+        /* ========== 右侧目标悬浮卡片 ========== */
+        .goal-float-card {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 220px;
+            background: rgba(30, 30, 60, 0.95);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 12px;
+            padding: 16px;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s;
+        }
+        
+        .goal-float-card:hover {
+            border-color: rgba(0, 212, 255, 0.6);
+            box-shadow: 0 8px 32px rgba(0, 212, 255, 0.15);
+        }
+        
+        .goal-float-card h3 {
+            font-size: 0.95em;
+            color: #00d4ff;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .goal-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            font-size: 0.85em;
+        }
+        
+        .goal-item:last-child {
+            border-bottom: none;
+        }
+        
+        .goal-label {
+            color: #888;
+        }
+        
+        .goal-value {
+            color: #fff;
+            font-weight: 500;
+            max-width: 120px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .goal-edit-btn {
+            display: block;
+            width: 100%;
+            margin-top: 12px;
+            padding: 8px;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            border: none;
+            border-radius: 6px;
+            color: #fff;
+            font-size: 0.85em;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        
+        .goal-edit-btn:hover {
+            opacity: 0.85;
+        }
+        
+        .goal-empty {
+            text-align: center;
+            color: #666;
+            font-size: 0.85em;
+            padding: 10px 0;
+        }
+        
+        /* ========== 左侧输入面板 ========== */
+        .input-panel {
+            background: rgba(255,255,255,0.05);
+            border-radius: 16px;
+            padding: 25px;
+            border: 1px solid rgba(255,255,255,0.1);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+        
+        .input-panel h2 {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            color: #00d4ff;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #aaa;
+            font-size: 0.9em;
+        }
+        
+        .form-group input[type="number"],
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.08);
+            color: #e0e0e0;
+            font-size: 1em;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23888' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 36px;
+            cursor: pointer;
+        }
+        
+        .form-group select option {
+            background: #1e2a3a;
+            color: #e0e0e0;
+            padding: 8px;
+        }
+        }
+        
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .province-actions {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .province-actions button {
+            flex: 1;
+            padding: 6px 10px;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            background: transparent;
+            color: #00d4ff;
+            border-radius: 4px;
+            font-size: 0.8em;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .province-actions button:hover {
+            background: rgba(0, 212, 255, 0.1);
+        }
+        
+        .checkbox-item {
+            display: inline-block !important;
+            padding: 6px 10px !important;
+            background: rgba(255,255,255,0.05) !important;
+            border-radius: 16px !important;
+            cursor: pointer !important;
+            transition: all 0.3s !important;
+            font-size: 0.88em !important;
+            margin: 2px !important;
+            width: auto !important;
+        }
+        
+        .checkbox-item:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        
+        .checkbox-item input {
+            display: none;
+        }
+        
+        .checkbox-item.selected {
+            background: linear-gradient(90deg, rgba(0,212,255,0.4), rgba(123,44,191,0.4)) !important;
+            border: 1px solid rgba(0, 212, 255, 0.6) !important;
+            box-shadow: 0 0 12px rgba(0,212,255,0.3);
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            color: #fff;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0,212,255,0.3);
+        }
+        
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        /* ========== 右侧结果面板 ========== */
+        .result-panel {
+            min-height: 400px;
+        }
+        
+        /* 对比工具栏 */
+        .compare-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        
+        .compare-toolbar .compare-info {
+            color: #888;
+            font-size: 0.9em;
+        }
+        
+        .compare-toolbar .compare-count {
+            color: #00d4ff;
+            font-weight: bold;
+        }
+        
+        .compare-btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 6px;
+            background: linear-gradient(90deg, #ffa502, #ff6b6b);
+            color: #fff;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .compare-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        
+        .compare-btn:not(:disabled):hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(255, 165, 2, 0.3);
+        }
+        
+        .clear-compare-btn {
+            padding: 8px 14px;
+            border: 1px solid rgba(255,255,255,0.15);
+            background: transparent;
+            border-radius: 6px;
+            color: #888;
+            font-size: 0.85em;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .clear-compare-btn:hover {
+            border-color: #ff6b6b;
+            color: #ff6b6b;
+        }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 30px 0 15px;
+            font-size: 1.2em;
+        }
+        
+        .tag {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.7em;
+            font-weight: normal;
+        }
+        
+        .tag-chongci { background: #ff4757; }
+        .tag-wentan { background: #ffa502; }
+        .tag-baodi { background: #2ed573; }
+        
+        .school-list {
+            display: grid;
+            gap: 15px;
+        }
+        
+        .school-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 18px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .school-card:hover {
+            transform: translateX(8px);
+            border-color: rgba(0, 212, 255, 0.4);
+        }
+        
+        .school-card.selected {
+            border-color: #ffa502;
+            background: rgba(255, 165, 2, 0.08);
+        }
+        
+        .school-card.selected::before {
+            content: '✓';
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            width: 22px;
+            height: 22px;
+            background: #ffa502;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #fff;
+            font-weight: bold;
+        }
+        
+        .school-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .school-name {
+            font-size: 1.15em;
+            font-weight: bold;
+        }
+        
+        .school-badges {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        
+        .badge {
+            padding: 3px 9px;
+            border-radius: 4px;
+            font-size: 0.78em;
+        }
+        
+        .badge-985 { background: #ff6b6b; }
+        .badge-211 { background: #4ecdc4; }
+        .badge-common { background: #95a5a6; }
+        .badge-cs { background: #ffd32a; color: #000; }
+        
+        .school-info {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            color: #888;
+            font-size: 0.88em;
+        }
+        
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        
+        .info-label {
+            color: #666;
+            font-size: 0.8em;
+        }
+        
+        .info-value {
+            color: #fff;
+            font-weight: 500;
+        }
+        
+        .match-score {
+            color: #00d4ff;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+        
+        /* 卡片底部对比复选框 */
+        .card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .compare-checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            font-size: 0.85em;
+            color: #888;
+            transition: color 0.2s;
+        }
+        
+        .compare-checkbox-label:hover {
+            color: #fff;
+        }
+        
+        .compare-checkbox-label input {
+            width: 16px;
+            height: 16px;
+            accent-color: #ffa502;
+            cursor: pointer;
+        }
+        
+        /* ========== 空状态 & 加载 ========== */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: #666;
+        }
+        
+        .empty-state .icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: #00d4ff;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(0,212,255,0.3);
+            border-top-color: #00d4ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* ========== 详情弹窗 ========== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .modal-overlay.active {
+            display: flex;
+        }
+        
+        .modal-box {
+            background: #1a1a2e;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 680px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            animation: modalIn 0.25s ease-out;
+        }
+        
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 24px 24px 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            position: sticky;
+            top: 0;
+            background: #1a1a2e;
+            z-index: 10;
+        }
+        
+        .modal-title {
+            font-size: 1.4em;
+            font-weight: bold;
+        }
+        
+        .modal-badges {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            border: 1px solid rgba(255,255,255,0.15);
+            background: transparent;
+            border-radius: 8px;
+            color: #888;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        
+        .modal-close:hover {
+            border-color: #ff6b6b;
+            color: #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+        }
+        
+        .modal-body {
+            padding: 20px 24px 24px;
+        }
+        
+        /* 专业方向选择 */
+        .major-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .major-tab {
+            padding: 8px 16px;
+            border: 1px solid rgba(255,255,255,0.15);
+            background: transparent;
+            border-radius: 6px;
+            color: #888;
+            font-size: 0.88em;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .major-tab.active {
+            background: linear-gradient(90deg, rgba(0,212,255,0.2), rgba(123,44,191,0.2));
+            border-color: rgba(0, 212, 255, 0.4);
+            color: #fff;
+        }
+        
+        .major-tab:hover:not(.active) {
+            border-color: rgba(255,255,255,0.3);
+            color: #fff;
+        }
+        
+        /* 详情区块 */
+        .detail-section {
+            margin-bottom: 24px;
+        }
+        
+        .detail-section-title {
+            font-size: 1em;
+            color: #00d4ff;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(0,212,255,0.15);
+        }
+        
+        /* 分数表格 */
+        .score-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88em;
+        }
+        
+        .score-table th,
+        .score-table td {
+            padding: 10px 12px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .score-table th {
+            color: #888;
+            font-weight: normal;
+            background: rgba(255,255,255,0.03);
+        }
+        
+        .score-table td {
+            color: #fff;
+        }
+        
+        .score-table tr:hover td {
+            background: rgba(255,255,255,0.02);
+        }
+        
+        .score-table .highlight {
+            color: #00d4ff;
+            font-weight: bold;
+        }
+        
+        /* 报录比 & 就业 */
+        .ratio-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+        
+        .ratio-card {
+            background: rgba(255,255,255,0.04);
+            border-radius: 8px;
+            padding: 14px;
+            text-align: center;
+        }
+        
+        .ratio-value {
+            font-size: 1.6em;
+            font-weight: bold;
+            color: #00d4ff;
+        }
+        
+        .ratio-label {
+            font-size: 0.8em;
+            color: #888;
+            margin-top: 4px;
+        }
+        
+        .ratio-year {
+            font-size: 0.75em;
+            color: #666;
+            margin-top: 4px;
+        }
+        
+        /* 就业数据 */
+        .employment-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+        
+        .employment-card {
+            background: rgba(255,255,255,0.04);
+            border-radius: 8px;
+            padding: 14px;
+            text-align: center;
+        }
+        
+        .employment-value {
+            font-size: 1.4em;
+            font-weight: bold;
+        }
+        
+        .employment-value.salary { color: #2ed573; }
+        .employment-value.rate { color: #00d4ff; }
+        .employment-value.employer { color: #ffd32a; font-size: 1em; }
+        
+        .employment-label {
+            font-size: 0.78em;
+            color: #888;
+            margin-top: 4px;
+        }
+        
+        .no-data {
+            text-align: center;
+            color: #666;
+            padding: 20px;
+            font-size: 0.9em;
+        }
+        
+        .modal-loading {
+            text-align: center;
+            padding: 40px;
+            color: #00d4ff;
+        }
+        
+        /* 隐藏类 */
+        .hidden { display: none !important; }
+        
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+            .input-panel {
+                position: static;
+            }
+            .goal-float-card {
+                position: static;
+                width: 100%;
+                margin-bottom: 15px;
+            }
+            .modal-box {
+                max-height: 95vh;
+            }
+            .school-info {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .compare-toolbar {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ========== 详情弹窗 ========== -->
+    <div class="modal-overlay" id="schoolModal">
+        <div class="modal-box" id="modalBox">
+            <div class="modal-loading" id="modalLoading">
+                <div class="spinner"></div>
+                <p>加载中...</p>
+            </div>
+            <div class="modal-content hidden" id="modalContent">
+                <div class="modal-header">
+                    <div>
+                        <div class="modal-title" id="modalSchoolName">学校名称</div>
+                        <div class="modal-badges" id="modalBadges"></div>
+                    </div>
+                    <button class="modal-close" onclick="closeModal()">×</button>
+                </div>
+                <div class="modal-body">
+                    <!-- 专业方向 -->
+                    <div class="major-tabs" id="majorTabs" style="flex-wrap:wrap;gap:6px;">
+                        <button class="major-tab active" data-major="计算机科学与技术">计算机科学与技术</button>
+                        <button class="major-tab" data-major="软件工程">软件工程</button>
+                        <button class="major-tab" data-major="网络空间安全">网络空间安全</button>
+                        <button class="major-tab" data-major="人工智能">人工智能</button>
+                        <button class="major-tab" data-major="数据科学与大数据技术">数据科学与大数据技术</button>
+                        <button class="major-tab" data-major="计算机技术">计算机技术（专硕）</button>
+                        <button class="major-tab" data-major="电子信息">电子信息</button>
+                        <button class="major-tab" data-major="通信工程">通信工程</button>
+                        <button class="major-tab" data-major="自动化">自动化</button>
+                        <button class="major-tab" data-major="集成电路工程">集成电路工程</button>
+                        <button class="major-tab" data-major="智能科学与技术">智能科学与技术</button>
+                        <button class="major-tab" data-major="模式识别与智能系统">模式识别与智能系统</button>
+                        <button class="major-tab" data-major="计算机应用技术">计算机应用技术</button>
+                        <button class="major-tab" data-major="计算机软件与理论">计算机软件与理论</button>
+                        <button class="major-tab" data-major="信息系统安全">信息系统安全</button>
+                    </div>
+                    
+                    <!-- 历年分数线 -->
+                    <div class="detail-section">
+                        <div class="detail-section-title">📊 历年分数线</div>
+                        <table class="score-table">
+                            <thead>
+                                <tr>
+                                    <th>年份</th>
+                                    <th>国家线</th>
+                                    <th>校线</th>
+                                    <th>最高分</th>
+                                    <th>最低分</th>
+                                    <th>平均分</th>
+                                </tr>
+                            </thead>
+                            <tbody id="scoreTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- 报录比 -->
+                    <div class="detail-section">
+                        <div class="detail-section-title">📈 报录比</div>
+                        <div class="ratio-grid" id="ratioGrid"></div>
+                    </div>
+                    
+                    <!-- 就业数据 -->
+                    <div class="detail-section">
+                        <div class="detail-section-title">💼 就业数据</div>
+                        <div class="employment-grid" id="employmentGrid"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>🐉 考研择校宝</h1>
+            <p>输入分数，AI推荐最适合你的学校</p>
+        </header>
+        
+        <div class="main-layout">
+            <!-- 左侧输入面板 -->
+            <div class="input-panel">
+                <h2>📝 输入你的情况</h2>
+                
+                <div class="form-group">
+                    <label>你的总分</label>
+                    <input type="number" id="totalScore" placeholder="例如: 350" min="200" max="500">
+                </div>
+                
+                <div class="form-group">
+                    <label>目标省份（可多选，不选为全国）</label>
+                    <div class="province-actions">
+                        <button onclick="selectAllProvinces()">全选</button>
+                        <button onclick="clearAllProvinces()">清空</button>
+                    </div>
+                    <div class="checkbox-group" id="provinceGroup">
+                        <label class="checkbox-item" data-value="北京"><input type="checkbox">北京</label>
+<label class="checkbox-item" data-value="上海"><input type="checkbox">上海</label>
+<label class="checkbox-item" data-value="广东"><input type="checkbox">广东</label>
+<label class="checkbox-item" data-value="江苏"><input type="checkbox">江苏</label>
+<label class="checkbox-item" data-value="浙江"><input type="checkbox">浙江</label>
+<label class="checkbox-item" data-value="四川"><input type="checkbox">四川</label>
+<label class="checkbox-item" data-value="湖北"><input type="checkbox">湖北</label>
+<label class="checkbox-item" data-value="陕西"><input type="checkbox">陕西</label>
+<label class="checkbox-item" data-value="安徽"><input type="checkbox">安徽</label>
+<label class="checkbox-item" data-value="山东"><input type="checkbox">山东</label>
+<label class="checkbox-item" data-value="河南"><input type="checkbox">河南</label>
+<label class="checkbox-item" data-value="吉林"><input type="checkbox">吉林</label>
+<label class="checkbox-item" data-value="辽宁"><input type="checkbox">辽宁</label>
+<label class="checkbox-item" data-value="黑龙江"><input type="checkbox">黑龙江</label>
+<label class="checkbox-item" data-value="福建"><input type="checkbox">福建</label>
+<label class="checkbox-item" data-value="湖南"><input type="checkbox">湖南</label>
+<label class="checkbox-item" data-value="江西"><input type="checkbox">江西</label>
+<label class="checkbox-item" data-value="天津"><input type="checkbox">天津</label>
+<label class="checkbox-item" data-value="重庆"><input type="checkbox">重庆</label>
+<label class="checkbox-item" data-value="甘肃"><input type="checkbox">甘肃</label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>学校层次（可多选）</label>
+                    <div class="checkbox-group" id="levelGroup">
+                        <label class="checkbox-item selected" data-value="985"><input type="checkbox" checked>985</label>
+                        <label class="checkbox-item selected" data-value="211"><input type="checkbox" checked>211</label>
+                        <label class="checkbox-item selected" data-value="普通"><input type="checkbox" checked>普通</label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>学制</label>
+                    <select id="studyType">
+                        <option value="不限">不限</option>
+                        <option value="全日制">全日制</option>
+                        <option value="非全日制">非全日制</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>最高学费预算（元）</label>
+                    <input type="number" id="maxTuition" value="100000" placeholder="例如: 100000">
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="accept34ms" checked style="width:auto;margin-right:6px;accent-color:#00d4ff;">
+                        接受34所自划线学校
+                    </label>
+                </div>
+                
+                <button class="submit-btn" id="submitBtn" onclick="doRecommend()">
+                    🚀 开始推荐
+                </button>
+            </div>
+            
+            <!-- 右侧结果面板 -->
+            <div class="result-panel" id="resultPanel">
+                <div class="empty-state" id="emptyState">
+                    <div class="icon">🎯</div>
+                    <h3>输入分数，开始智能推荐</h3>
+                    <p>AI会根据你的情况，推荐冲刺/稳妥/保底学校</p>
+                </div>
+                
+                <div class="loading hidden" id="loadingState">
+                    <div class="spinner"></div>
+                    <p>AI分析中...</p>
+                </div>
+                
+                <div class="result-content hidden" id="resultContent">
+                    <!-- 对比工具栏 -->
+                    <div class="compare-toolbar" id="compareToolbar">
+                        <span class="compare-info">已选 <span class="compare-count" id="compareCount">0</span> 所学校</span>
+                        <button class="compare-btn" id="compareBtn" disabled onclick="doCompare()">
+                            对比所选
+                        </button>
+                        <button class="clear-compare-btn" id="clearCompareBtn" onclick="clearAllCompare()">
+                            清空
+                        </button>
+                    </div>
+                    
+                    <!-- 冲刺 -->
+                    <div class="section-title">
+                        🔥 冲刺院校
+                        <span class="tag tag-chongci">成功率 &lt; 30%</span>
+                    </div>
+                    <div class="school-list" id="chongciList"></div>
+                    
+                    <!-- 稳妥 -->
+                    <div class="section-title">
+                        ⚖️ 稳妥院校
+                        <span class="tag tag-wentan">成功率 30%-70%</span>
+                    </div>
+                    <div class="school-list" id="wentanList"></div>
+                    
+                    <!-- 保底 -->
+                    <div class="section-title">
+                        🛡️ 保底院校
+                        <span class="tag tag-baodi">成功率 &gt; 70%</span>
+                    </div>
+                    <div class="school-list" id="baodiList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ========== 对比弹窗 ========== -->
+    <div class="modal-overlay" id="compareModal">
+        <div class="modal-box" style="max-width:900px;">
+            <div class="modal-header">
+                <div>
+                    <div class="modal-title">📊 学校对比</div>
+                </div>
+                <button class="modal-close" onclick="closeCompareModal()">×</button>
+            </div>
+            <div class="modal-body" id="compareModalBody" style="padding:0;">
+                <div class="modal-loading" id="compareLoading">
+                    <div class="spinner"></div>
+                    <p>加载对比数据...</p>
+                </div>
+                <div id="compareContent" class="hidden"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 右侧目标悬浮卡片 ========== -->
+    <div class="goal-float-card" id="goalCard">
+        <h3>🎯 我的目标</h3>
+        <div id="goalContent">
+            <div class="goal-empty">尚未设置目标</div>
+        </div>
+        <button class="goal-edit-btn" onclick="scrollToInput()">修改条件</button>
+    </div>
+
+    <script>
+        // ========== 全局状态 ==========
+        let selectedSchools = new Set();  // 选中的学校ID（用于对比）
+        let currentSchoolDetail = null;   // 当前弹窗学校详情
+        let currentMajor = '计算机科学与技术';  // 当前选中的专业方向
+        
+        // ========== 初始化 ==========
+        document.addEventListener('DOMContentLoaded', () => {
+            // provinces are hardcoded, no need to load
+        });
+        
+        // ========== 省份加载 ==========
+        async function loadProvinces() {
+            const container = document.getElementById('provinceGroup');
+            try {
+                const resp = await fetch('/api/provinces');
+                const result = await resp.json();
+                if (result.code === 0 && result.data.length > 0) {
+                    container.innerHTML = result.data.map(p => 
+                        `<label class="checkbox-item" data-value="${p}"><input type="checkbox">${p}</label>`
+                    ).join('');
+                    initCheckboxItems();
+                } else {
+                    // fallback
+                    container.innerHTML = '<span style="color:#666;font-size:0.88em;">暂无可用省份</span>';
+                }
+            } catch (e) {
+                container.innerHTML = '<span style="color:#666;font-size:0.88em;">省份加载失败</span>';
+            }
+        }
+        
+        // ========== 复选框交互 ==========
+        // change 事件委托到 document，点击 label 由浏览器原生处理 checkbox toggle
+        document.addEventListener('change', (e) => {
+            if (e.target.matches && e.target.matches('.checkbox-item input[type="checkbox"]')) {
+                const item = e.target.closest('.checkbox-item');
+                if (item) {
+                    item.classList.toggle('selected', e.target.checked);
+                    if (item.closest('#provinceGroup') || item.closest('#levelGroup')) {
+                        updateGoalCard();
+                    }
+                }
+            }
+        });
+        
+        function initCheckboxItems() {
+            // 空函数，保留给 loadProvinces 调用以确保 provinces 加载后 DOM 就绪
+            // change 事件已通过 document 委托，无需额外绑定
+        }
+        
+        // ========== 省份全选/清空 ==========
+        function selectAllProvinces() {
+            document.querySelectorAll('#provinceGroup .checkbox-item input').forEach(cb => {
+                cb.checked = true;
+                cb.closest('.checkbox-item').classList.add('selected');
+            });
+            updateGoalCard();
+        }
+        
+        function clearAllProvinces() {
+            document.querySelectorAll('#provinceGroup .checkbox-item input').forEach(cb => {
+                cb.checked = false;
+                cb.closest('.checkbox-item').classList.remove('selected');
+            });
+            updateGoalCard();
+        }
+        
+        // ========== 推荐逻辑 ==========
+        async function doRecommend() {
+            const totalScore = parseInt(document.getElementById('totalScore').value);
+            if (!totalScore || totalScore < 200 || totalScore > 500) {
+                showToast('请输入有效的分数（200-500）');
+                return;
+            }
+            
+            const targetProvinces = getSelectedValues('provinceGroup');
+            const schoolLevels = getSelectedValues('levelGroup');
+            const studyType = document.getElementById('studyType').value;
+            const maxTuition = parseInt(document.getElementById('maxTuition').value) || 100000;
+            const accept34ms = document.getElementById('accept34ms').checked;
+            
+            // 更新目标卡片
+            updateGoalCard();
+            
+            // 显示加载
+            document.getElementById('emptyState').classList.add('hidden');
+            document.getElementById('resultContent').classList.add('hidden');
+            document.getElementById('loadingState').classList.remove('hidden');
+            document.getElementById('submitBtn').disabled = true;
+            
+            // 清空对比选择
+            clearAllCompare();
+            
+            try {
+                const response = await fetch('/api/recommend', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        total_score: totalScore,
+                        target_provinces: targetProvinces,
+                        school_levels: schoolLevels,
+                        study_type: studyType,
+                        max_tuition: maxTuition,
+                        accept_34ms: accept34ms
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.code === 0) {
+                    renderResults(result.data);
+                } else {
+                    showToast('推荐失败: ' + result.message);
+                }
+            } catch (error) {
+                console.error(error);
+                showToast('网络错误，请稍后重试');
+            } finally {
+                document.getElementById('loadingState').classList.add('hidden');
+                document.getElementById('submitBtn').disabled = false;
+            }
+        }
+        
+        function getSelectedValues(groupId) {
+            return Array.from(
+                document.querySelectorAll(`#${groupId} input:checked`)
+            ).map(cb => cb.closest('.checkbox-item').dataset.value);
+        }
+        
+        function renderResults(data) {
+            document.getElementById('resultContent').classList.remove('hidden');
+            
+            renderSchoolList('chongciList', data.chongci);
+            renderSchoolList('wentanList', data.wentan);
+            renderSchoolList('baodiList', data.baodi);
+        }
+        
+        function renderSchoolList(elementId, schools) {
+            const container = document.getElementById(elementId);
+            
+            if (!schools || schools.length === 0) {
+                container.innerHTML = '<div class="school-card" style="text-align:center;color:#666;">暂无数据</div>';
+                return;
+            }
+            
+            container.innerHTML = schools.map(school => {
+                const latestLine = school.latest_score_line || {};
+                const scoreDisplay = latestLine.school_line || latestLine.national_line || '暂无';
+                const isSelected = selectedSchools.has(school.id);
+                
+                return `
+                <div class="school-card ${isSelected ? 'selected' : ''}" data-id="${school.id}">
+                    <div onclick="showSchoolDetail(${school.id})">
+                        <div class="school-header">
+                            <span class="school-name">${school.name}</span>
+                            <div class="match-score">${school.match_score}</div>
+                        </div>
+                        <div class="school-badges">
+                            <span class="badge badge-${school.level === '985' ? '985' : school.level === '211' ? '211' : 'common'}">${school.level}</span>
+                            ${school.is_cs_famous ? '<span class="badge badge-cs">CS强校</span>' : ''}
+                            <span class="badge" style="background:#555;">${school.province}</span>
+                            <span class="badge" style="background:${school.difficulty === '容易' ? '#2ed573' : school.difficulty === '中等' ? '#ffa502' : '#ff4757'}">${school.difficulty}</span>
+                        </div>
+                        <div class="school-info">
+                            <div class="info-item">
+                                <span class="info-label">最新校线</span>
+                                <span class="info-value">${scoreDisplay} 分</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">招生年份</span>
+                                <span class="info-value">${latestLine.year || '暂无'}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">目标专业</span>
+                                <span class="info-value">${latestLine.major_name || '计算机科学与技术'}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <label class="compare-checkbox-label" onclick="event.stopPropagation();">
+                            <input type="checkbox" class="compare-cb" data-id="${school.id}" 
+                                   ${isSelected ? 'checked' : ''} 
+                                   onchange="toggleCompare(${school.id}, this.checked)">
+                            加入对比
+                        </label>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+        
+        // ========== 对比功能 ==========
+        function toggleCompare(schoolId, checked) {
+            if (checked) {
+                selectedSchools.add(schoolId);
+            } else {
+                selectedSchools.delete(schoolId);
+            }
+            
+            // 更新卡片样式
+            const card = document.querySelector(`.school-card[data-id="${schoolId}"]`);
+            if (card) {
+                card.classList.toggle('selected', checked);
+            }
+            
+            updateCompareUI();
+        }
+        
+        function updateCompareUI() {
+            const count = selectedSchools.size;
+            document.getElementById('compareCount').textContent = count;
+            document.getElementById('compareBtn').disabled = count < 2;
+        }
+        
+        function clearAllCompare() {
+            selectedSchools.clear();
+            document.querySelectorAll('.compare-cb').forEach(cb => cb.checked = false);
+            document.querySelectorAll('.school-card.selected').forEach(card => card.classList.remove('selected'));
+            updateCompareUI();
+        }
+        
+        async function doCompare() {
+            if (selectedSchools.size < 2) return;
+            
+            const modal = document.getElementById('compareModal');
+            const loading = document.getElementById('compareLoading');
+            const content = document.getElementById('compareContent');
+            
+            modal.classList.add('active');
+            content.classList.add('hidden');
+            loading.classList.remove('hidden');
+            
+            try {
+                const resp = await fetch('/api/compare', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(Array.from(selectedSchools))
+                });
+                
+                const result = await resp.json();
+                
+                if (result.code === 0 && result.data.length > 0) {
+                    renderCompareTable(result.data);
+                    loading.classList.add('hidden');
+                    content.classList.remove('hidden');
+                } else {
+                    showToast('加载对比数据失败');
+                    closeCompareModal();
+                }
+            } catch (e) {
+                console.error(e);
+                showToast('网络错误');
+                closeCompareModal();
+            }
+        }
+        
+        function renderCompareTable(schools) {
+            const container = document.getElementById('compareContent');
+            
+            const headers = ['学校名称', '层次', '省份', '最新校线(2025)', '报录比', '就业率', '平均薪资'];
+            
+            const rows = schools.map(school => {
+                const latest = (school.score_lines || [])[0] || {};
+                const ratio = (school.admission_ratios || [])[0] || {};
+                const emp = (school.employment || [])[0] || {};
+                
+                const schoolLine = latest.school_line || latest.national_line || '暂无';
+                let ratioDisplay = '暂无数据';
+                if (ratio.applied && ratio.admitted) {
+                    ratioDisplay = `${ratio.applied}人报考 / ${ratio.admitted}人录取`;
+                } else if (ratio.ratio) {
+                    ratioDisplay = `报录比 ${ratio.ratio}:1`;
+                }
+                
+                const rateDisplay = emp.employment_rate ? `${(emp.employment_rate * 100).toFixed(0)}%` : '暂无数据';
+                const salaryDisplay = emp.avg_salary ? `${emp.avg_salary}元` : '暂无数据';
+                
+                return `
+                <tr>
+                    <td style="font-weight:bold;text-align:left;padding:12px 16px;">${school.name}</td>
+                    <td><span class="badge badge-${school.level === '985' ? '985' : school.level === '211' ? '211' : 'common'}" style="display:inline-block;">${school.level}</span></td>
+                    <td>${school.province}</td>
+                    <td style="color:#00d4ff;font-weight:bold;">${schoolLine} 分</td>
+                    <td style="font-size:0.85em;">${ratioDisplay}</td>
+                    <td style="color:#2ed573;">${rateDisplay}</td>
+                    <td style="color:#ffd32a;">${salaryDisplay}</td>
+                </tr>
+                `;
+            }).join('');
+            
+            container.innerHTML = `
+                <div style="overflow-x:auto;">
+                    <table style="width:100%;border-collapse:collapse;font-size:0.9em;">
+                        <thead>
+                            <tr style="background:rgba(0,212,255,0.08);">
+                                ${headers.map(h => `<th style="padding:12px 16px;text-align:center;color:#888;font-weight:normal;white-space:nowrap;">${h}</th>`).join('')}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rows}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+        
+        function closeCompareModal() {
+            document.getElementById('compareModal').classList.remove('active');
+        }
+        
+        // ========== 详情弹窗 ==========
+        async function showSchoolDetail(schoolId) {
+            const modal = document.getElementById('schoolModal');
+            const loading = document.getElementById('modalLoading');
+            const content = document.getElementById('modalContent');
+            
+            modal.classList.add('active');
+            content.classList.add('hidden');
+            loading.classList.remove('hidden');
+            currentSchoolDetail = null;
+            currentMajor = '计算机科学与技术';
+            
+            // 重置专业标签
+            document.querySelectorAll('.major-tab').forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.major === '计算机科学与技术');
+            });
+            
+            try {
+                const resp = await fetch(`/api/school/${schoolId}`);
+                const result = await resp.json();
+                
+                if (result.code === 0) {
+                    currentSchoolDetail = result.data;
+                    renderModalContent(currentSchoolDetail);
+                    loading.classList.add('hidden');
+                    content.classList.remove('hidden');
+                } else {
+                    showToast('加载失败');
+                    closeModal();
+                }
+            } catch (e) {
+                console.error(e);
+                showToast('网络错误');
+                closeModal();
+            }
+        }
+        
+        function renderModalContent(school) {
+            // 标题和标签
+            document.getElementById('modalSchoolName').textContent = school.name;
+            document.getElementById('modalBadges').innerHTML = `
+                <span class="badge badge-${school.level === '985' ? '985' : school.level === '211' ? '211' : 'common'}">${school.level}</span>
+                ${school.is_cs_famous ? '<span class="badge badge-cs">CS强校</span>' : ''}
+                <span class="badge" style="background:#555;">${school.province}</span>
+                ${school.is_34ms ? '<span class="badge" style="background:#7b2cbf;">34所自划线</span>' : ''}
+            `;
+            
+            renderScoreTable(school.score_lines || []);
+            renderRatioGrid(school.admission_ratios || []);
+            renderEmploymentGrid(school.employment || []);
+        }
+        
+        function renderScoreTable(scoreLines) {
+            const tbody = document.getElementById('scoreTableBody');
+            const filtered = scoreLines.filter(s => s.major_name === currentMajor);
+            const lines = filtered.length > 0 ? filtered : scoreLines.slice(0, 3);
+            
+            if (lines.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="no-data">暂无分数线数据</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = lines.map(line => `
+                <tr>
+                    <td>${line.year}</td>
+                    <td class="highlight">${line.national_line}</td>
+                    <td>${line.school_line || '-'}</td>
+                    <td>${line.highest_score || '-'}</td>
+                    <td>${line.lowest_score || '-'}</td>
+                    <td>${line.avg_score || '-'}</td>
+                </tr>
+            `).join('');
+        }
+        
+        function renderRatioGrid(ratios) {
+            const grid = document.getElementById('ratioGrid');
+            const filtered = ratios.filter(r => r.major_name === currentMajor);
+            const data = filtered.length > 0 ? filtered.slice(0, 3) : ratios.slice(0, 3);
+            
+            if (data.length === 0) {
+                grid.innerHTML = '<div class="no-data" style="grid-column:1/-1;">暂无报录比数据</div>';
+                return;
+            }
+            
+            grid.innerHTML = data.map(r => {
+                const applied = r.applied || 0;
+                const admitted = r.admitted || 0;
+                const ratio = r.ratio;
+                let display;
+                if (applied && admitted) {
+                    display = `${applied}人报考 / ${admitted}人录取`;
+                } else if (ratio) {
+                    display = `报录比 ${ratio}:1`;
+                } else {
+                    display = '暂无数据';
+                }
+                const pct = ratio ? ((1/ratio)*100).toFixed(1) + '%' : '';
+                return `
+                <div class="ratio-card">
+                    <div class="ratio-value" style="font-size:1.1em;">${display}</div>
+                    <div class="ratio-label">${r.major_name}</div>
+                    ${pct ? `<div class="ratio-year">录取率: ${pct}</div>` : ''}
+                    <div class="ratio-year">${r.year}年</div>
+                </div>
+                `;
+            }).join('');
+        }
+        
+        function renderEmploymentGrid(employment) {
+            const grid = document.getElementById('employmentGrid');
+            const filtered = employment.filter(e => e.major_name === currentMajor);
+            const data = filtered.length > 0 ? filtered : employment.slice(0, 3);
+            
+            if (data.length === 0) {
+                grid.innerHTML = '<div class="no-data" style="grid-column:1/-1;">暂无就业数据</div>';
+                return;
+            }
+            
+            const emp = data[0];
+            const salaryDisplay = emp.avg_salary ? `平均${emp.avg_salary}元` : '暂无数据';
+            const rateDisplay = emp.employment_rate ? `就业率${(emp.employment_rate * 100).toFixed(0)}%` : '暂无数据';
+            grid.innerHTML = `
+                <div class="employment-card">
+                    <div class="employment-value salary">${salaryDisplay}</div>
+                    <div class="employment-label">平均薪资</div>
+                </div>
+                <div class="employment-card">
+                    <div class="employment-value rate">${rateDisplay}</div>
+                    <div class="employment-label">就业率</div>
+                </div>
+                <div class="employment-card">
+                    <div class="employment-value employer">${emp.top_employer || '暂无数据'}</div>
+                    <div class="employment-label">头部就业单位</div>
+                </div>
+            `;
+        }
+        
+        function closeModal() {
+            document.getElementById('schoolModal').classList.remove('active');
+        }
+        
+        // ESC 关闭弹窗
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal();
+                closeCompareModal();
+            }
+        });
+        
+        // 点击遮罩关闭
+        document.getElementById('schoolModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('schoolModal')) closeModal();
+        });
+        
+        document.getElementById('compareModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('compareModal')) closeCompareModal();
+        });
+        
+        // 专业标签切换
+        document.getElementById('majorTabs').addEventListener('click', (e) => {
+            if (e.target.classList.contains('major-tab')) {
+                document.querySelectorAll('.major-tab').forEach(t => t.classList.remove('active'));
+                e.target.classList.add('active');
+                currentMajor = e.target.dataset.major;
+                if (currentSchoolDetail) {
+                    renderScoreTable(currentSchoolDetail.score_lines || []);
+                    renderRatioGrid(currentSchoolDetail.admission_ratios || []);
+                    renderEmploymentGrid(currentSchoolDetail.employment || []);
+                }
+            }
+        });
+        
+        // ========== 目标卡片 ==========
+        function updateGoalCard() {
+            const score = document.getElementById('totalScore').value;
+            const provinces = getSelectedValues('provinceGroup');
+            const levels = getSelectedValues('levelGroup');
+            
+            const content = document.getElementById('goalContent');
+            
+            if (!score && provinces.length === 0 && levels.length === 0) {
+                content.innerHTML = '<div class="goal-empty">尚未设置目标</div>';
+                return;
+            }
+            
+            content.innerHTML = `
+                ${score ? `<div class="goal-item"><span class="goal-label">总分</span><span class="goal-value">${score} 分</span></div>` : ''}
+                ${provinces.length > 0 ? `<div class="goal-item"><span class="goal-label">省份</span><span class="goal-value">${provinces.join('、')}</span></div>` : ''}
+                ${levels.length > 0 ? `<div class="goal-item"><span class="goal-label">层次</span><span class="goal-value">${levels.join('、')}</span></div>` : ''}
+            `;
+        }
+        
+        function scrollToInput() {
+            document.querySelector('.input-panel').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // ========== Toast 提示 ==========
+        function showToast(msg) {
+            const existing = document.getElementById('toastMsg');
+            if (existing) existing.remove();
+            
+            const toast = document.createElement('div');
+            toast.id = 'toastMsg';
+            toast.style.cssText = `
+                position: fixed;
+                bottom: 30px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: rgba(0,0,0,0.85);
+                color: #fff;
+                padding: 12px 24px;
+                border-radius: 8px;
+                font-size: 0.9em;
+                z-index: 9999;
+                border: 1px solid rgba(0,212,255,0.3);
+                animation: fadeInUp 0.3s ease;
+            `;
+            toast.textContent = msg;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+        
+        // 添加动画样式
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeInUp {
+                from { opacity: 0; transform: translateX(-50%) translateY(10px); }
+                to { opacity: 1; transform: translateX(-50%) translateY(0); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
